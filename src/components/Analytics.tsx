@@ -7,26 +7,30 @@ import { IS_PREVIEW } from "@/lib/site";
 const ENABLED = process.env.NODE_ENV === "production" && !IS_PREVIEW;
 
 /**
- * Goes in <head>. Sets up the dataLayer queue, configures GA4 and starts the
- * GTM container before anything else runs, so events fired on page load
- * (e.g. `ai_referral`) wait in the queue instead of being lost. The library
- * files themselves load later, in <AnalyticsBody />.
+ * Goes in <head>. The GTM container as a real tag in the page source, then
+ * the dataLayer queue and GA4 config, so events fired on page load (e.g.
+ * `ai_referral`) wait in the queue instead of being lost. The `gtm.start`
+ * push is what makes GTM's "All Pages" triggers fire. gtag.js loads later,
+ * in <AnalyticsBody />.
  */
 export function AnalyticsHead() {
   if (!ENABLED) return null;
   return (
-    <script
-      dangerouslySetInnerHTML={{
-        __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}');dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`,
-      }}
-    />
+    <>
+      <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}');dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`,
+        }}
+      />
+    </>
   );
 }
 
 /**
  * Goes first in <body>: GTM's fallback for visitors with JavaScript off, and
- * gtag.js and gtm.js, loaded once the page is interactive so they do not
- * delay the first render.
+ * gtag.js, loaded once the page is interactive so it does not delay the first
+ * render.
  */
 export function AnalyticsBody() {
   if (!ENABLED) return null;
@@ -42,10 +46,6 @@ export function AnalyticsBody() {
       </noscript>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}
-        strategy="afterInteractive"
-      />
-      <Script
-        src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
         strategy="afterInteractive"
       />
     </>
