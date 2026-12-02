@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AnalyticsBody, AnalyticsHead } from "@/components/Analytics";
+import ChatWidget from "@/components/ChatWidget";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import TrackClicks from "@/components/TrackClicks";
 import { JsonLd } from "@/components/ui";
@@ -107,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
         <TrackClicks />
+        <ChatWidget />
       </body>
     </html>
   );
