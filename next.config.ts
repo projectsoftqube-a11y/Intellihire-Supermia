@@ -17,7 +17,14 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Only the SuperMIA voice widget (an iframe from alpha.supermia.ai)
+          // gets the microphone; `microphone=()` blocked it, so its voice call
+          // failed with "Permission denied". `self` must be listed as well: a
+          // page can only delegate a feature to an iframe that it holds itself.
+          {
+            key: "Permissions-Policy",
+            value: 'camera=(), microphone=(self "https://alpha.supermia.ai"), geolocation=()',
+          },
         ],
       },
     ];
